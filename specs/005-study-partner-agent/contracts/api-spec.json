@@ -1,0 +1,404 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "智能学习伴侣Agent API",
+    "description": "智能学习伴侣Agent的REST API接口规范",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Study Partner Support",
+      "email": "support@example.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "开发环境"
+    }
+  ],
+  "paths": {
+    "/api/agents/study-partner/chat": {
+      "post": {
+        "summary": "学习伴侣对话接口",
+        "description": "与智能学习伴侣Agent进行对话",
+        "operationId": "chatWithStudyPartner",
+        "tags": ["StudyPartner"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudyPartnerChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyPartnerChatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    },
+    "/api/agents/study-partner/history": {
+      "get": {
+        "summary": "获取对话历史",
+        "description": "获取指定会话的对话历史记录",
+        "operationId": "getStudyPartnerHistory",
+        "tags": ["StudyPartner"],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": true,
+            "description": "会话ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回对话历史",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Message"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "清空对话历史",
+        "description": "清空指定会话的对话历史",
+        "operationId": "clearStudyPartnerHistory",
+        "tags": ["StudyPartner"],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": true,
+            "description": "会话ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "清空成功"
+          }
+        }
+      }
+    },
+    "/api/agents/study-partner/progress": {
+      "get": {
+        "summary": "获取学习进度",
+        "description": "获取指定会话的学习进度",
+        "operationId": "getStudyProgress",
+        "tags": ["StudyPartner"],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": true,
+            "description": "会话ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回学习进度",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyProgress"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "StudyPartnerChatRequest": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "agentType": {
+            "type": "string",
+            "enum": ["study-partner"],
+            "description": "Agent类型"
+          },
+          "message": {
+            "type": "string",
+            "description": "用户消息内容",
+            "minLength": 1,
+            "maxLength": 1000,
+            "example": "能帮我解释一下什么是函数吗？"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "会话ID，用于多轮对话",
+            "example": "study-session-001"
+          },
+          "context": {
+            "type": "object",
+            "description": "学习上下文",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "description": "学科",
+                "example": "数学"
+              },
+              "level": {
+                "type": "string",
+                "description": "难度级别",
+                "example": "中级"
+              }
+            }
+          }
+        }
+      },
+      "StudyPartnerChatResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "response": {
+            "type": "string",
+            "description": "Agent回复内容",
+            "example": "当然可以！函数是一种特殊的对应关系..."
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "会话ID"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "响应时间戳"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "学习元数据",
+            "properties": {
+              "intent": {
+                "type": "string",
+                "description": "识别的学习意图",
+                "example": "knowledge_query"
+              },
+              "subject": {
+                "type": "string",
+                "description": "学科",
+                "example": "数学"
+              },
+              "level": {
+                "type": "string",
+                "description": "难度级别",
+                "example": "中级"
+              },
+              "toolsUsed": {
+                "type": "array",
+                "description": "使用的工具",
+                "items": {
+                  "type": "string"
+                },
+                "example": ["query_knowledge", "generate_exercise"]
+              }
+            }
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["system", "user", "assistant", "function"],
+            "description": "消息角色"
+          },
+          "content": {
+            "type": "string",
+            "description": "消息内容"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "消息时间戳"
+          }
+        }
+      },
+      "StudyProgress": {
+        "type": "object",
+        "description": "学习进度信息",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "成功标志"
+          },
+          "progress": {
+            "type": "object",
+            "properties": {
+              "subject": {
+                "type": "string",
+                "description": "学科"
+              },
+              "topics": {
+                "type": "array",
+                "description": "主题列表",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "type": "string",
+                      "description": "主题"
+                    },
+                    "mastery": {
+                      "type": "integer",
+                      "description": "掌握程度（0-100）"
+                    },
+                    "practiceCount": {
+                      "type": "integer",
+                      "description": "练习次数"
+                    },
+                    "averageAccuracy": {
+                      "type": "number",
+                      "description": "平均准确率"
+                    }
+                  }
+                }
+              },
+              "totalStudyTime": {
+                "type": "integer",
+                "description": "总学习时长（分钟）"
+              },
+              "suggestions": {
+                "type": "array",
+                "description": "学习建议",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Exercise": {
+        "type": "object",
+        "description": "练习题",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "题目ID",
+            "example": "EXE-MATH-001"
+          },
+          "subject": {
+            "type": "string",
+            "description": "学科",
+            "example": "数学"
+          },
+          "topic": {
+            "type": "string",
+            "description": "主题",
+            "example": "二次函数"
+          },
+          "type": {
+            "type": "string",
+            "description": "题型",
+            "enum": ["选择题", "填空题", "计算题", "证明题", "应用题"],
+            "example": "计算题"
+          },
+          "question": {
+            "type": "string",
+            "description": "题目内容",
+            "example": "已知二次函数y=x²-2x+1，求当x=3时y的值。"
+          },
+          "answer": {
+            "type": "string",
+            "description": "参考答案",
+            "example": "4"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "答案解析",
+            "example": "详细解析过程..."
+          },
+          "difficulty": {
+            "type": "string",
+            "description": "难度级别",
+            "enum": ["简单", "中等", "困难"]
+          }
+        }
+      },
+      "Knowledge": {
+        "type": "object",
+        "description": "知识点",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "知识主题",
+            "example": "二次函数"
+          },
+          "subject": {
+            "type": "string",
+            "description": "学科",
+            "example": "数学"
+          },
+          "content": {
+            "type": "string",
+            "description": "知识内容"
+          },
+          "difficulty": {
+            "type": "string",
+            "description": "难度级别"
+          },
+          "examples": {
+            "type": "array",
+            "description": "示例列表",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "StudyPartner",
+      "description": "智能学习伴侣Agent相关接口"
+    }
+  ]
+}

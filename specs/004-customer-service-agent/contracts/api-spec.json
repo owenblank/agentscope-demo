@@ -1,0 +1,284 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "智能客服Agent API",
+    "description": "智能客服Agent的REST API接口规范",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Customer Service Support",
+      "email": "support@example.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "开发环境"
+    }
+  ],
+  "paths": {
+    "/api/agents/customer-service/chat": {
+      "post": {
+        "summary": "客服Agent对话接口",
+        "description": "与智能客服Agent进行对话",
+        "operationId": "chatWithCustomerService",
+        "tags": ["CustomerService"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerServiceChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "成功响应",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerServiceChatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数错误"
+          },
+          "500": {
+            "description": "服务器内部错误"
+          }
+        }
+      }
+    },
+    "/api/agents/customer-service/history": {
+      "get": {
+        "summary": "获取对话历史",
+        "description": "获取指定会话的对话历史记录",
+        "operationId": "getCustomerServiceHistory",
+        "tags": ["CustomerService"],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": true,
+            "description": "会话ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功返回对话历史",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Message"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "清空对话历史",
+        "description": "清空指定会话的对话历史",
+        "operationId": "clearCustomerServiceHistory",
+        "tags": ["CustomerService"],
+        "parameters": [
+          {
+            "name": "sessionId",
+            "in": "query",
+            "required": true,
+            "description": "会话ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "清空成功"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CustomerServiceChatRequest": {
+        "type": "object",
+        "required": ["message"],
+        "properties": {
+          "agentType": {
+            "type": "string",
+            "enum": ["customer-service"],
+            "description": "Agent类型"
+          },
+          "message": {
+            "type": "string",
+            "description": "用户消息内容",
+            "minLength": 1,
+            "maxLength": 1000,
+            "example": "帮我查一下订单ORD-2024-001"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "会话ID，用于多轮对话",
+            "example": "customer-session-001"
+          }
+        }
+      },
+      "CustomerServiceChatResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "请求是否成功",
+            "example": true
+          },
+          "response": {
+            "type": "string",
+            "description": "Agent回复内容",
+            "example": "您好！我来帮您查询订单ORD-2024-001。"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "会话ID"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "响应时间戳"
+          },
+          "metadata": {
+            "type": "object",
+            "description": "元数据信息",
+            "properties": {
+              "intent": {
+                "type": "string",
+                "description": "识别的用户意图",
+                "example": "order_query"
+              },
+              "toolsCalled": {
+                "type": "array",
+                "description": "调用的工具列表",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["system", "user", "assistant", "function"],
+            "description": "消息角色"
+          },
+          "content": {
+            "type": "string",
+            "description": "消息内容"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "消息时间戳"
+          }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "description": "订单信息",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "订单号",
+            "example": "ORD-2024-001"
+          },
+          "productName": {
+            "type": "string",
+            "description": "产品名称",
+            "example": "无线蓝牙耳机"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double",
+            "description": "订单金额",
+            "example": 299.00
+          },
+          "status": {
+            "type": "string",
+            "description": "订单状态",
+            "enum": ["待付款", "已付款", "已发货", "已完成"],
+            "example": "已发货"
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建时间"
+          }
+        }
+      },
+      "SupportTicket": {
+        "type": "object",
+        "description": "售后工单",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "工单号",
+            "example": "TKT-1001"
+          },
+          "orderId": {
+            "type": "string",
+            "description": "关联订单号",
+            "example": "ORD-2024-001"
+          },
+          "issueType": {
+            "type": "string",
+            "description": "问题类型",
+            "enum": ["质量问题", "物流问题", "退货申请", "换货申请", "退款申请"],
+            "example": "质量问题"
+          },
+          "description": {
+            "type": "string",
+            "description": "问题描述",
+            "example": "产品无法正常充电"
+          },
+          "status": {
+            "type": "string",
+            "description": "工单状态",
+            "enum": ["待处理", "处理中", "已解决", "已关闭"],
+            "example": "待处理"
+          },
+          "createTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "创建时间"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "CustomerService",
+      "description": "智能客服Agent相关接口"
+    }
+  ]
+}

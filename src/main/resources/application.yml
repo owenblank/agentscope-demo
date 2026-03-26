@@ -1,0 +1,143 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: agentscope-demo
+
+# LLM模型配置（统一配置入口）
+llm:
+  # 默认使用的模型提供商
+  default-provider: dashscope
+  # 各个提供商的配置
+  providers:
+    # DashScope配置（阿里云通义千问）
+    dashscope:
+      enabled: true
+      api-key: ${DASHSCOPE_API_KEY:sk-c9de09c400cf4dcfbc9dab32ff57e038}
+      model: qwen-max
+      temperature: 0.7
+      max-tokens: 2000
+      type: dashscope
+    # OpenAI配置（可选）
+    openai:
+      enabled: false
+      api-key: ${OPENAI_API_KEY:}
+      model: gpt-4
+      temperature: 0.7
+      max-tokens: 2000
+      base-url: https://api.openai.com/v1
+      type: openai
+    # Claude配置（可选）
+    claude:
+      enabled: false
+      api-key: ${CLAUDE_API_KEY:}
+      model: claude-3-sonnet-20240229
+      temperature: 0.7
+      max-tokens: 2000
+      type: claude
+    # 企业私部署模型示例（可选）
+    enterprise:
+      enabled: false
+      api-key: ${ENTERPRISE_API_KEY:}
+      model: custom-model-v1
+      temperature: 0.7
+      max-tokens: 2000
+      base-url: https://internal-llm.company.com/v1
+      type: openai-compatible
+
+# DashScope配置（向后兼容）
+dashscope:
+  # API密钥（通过环境变量DASHSCOPE_API_KEY配置）
+  api-key: ${DASHSCOPE_API_KEY:sk-c9de09c400cf4dcfbc9dab32ff57e038}
+  # 使用的模型
+  model: qwen-max
+  # 温度参数（0-1，越高越随机）
+  temperature: 0.7
+  # 最大token数
+  max-tokens: 2000
+
+# Agent配置
+agent:
+  # 记忆配置
+  memory:
+    # 内存记忆最大消息数
+    max-messages: 100
+    # 长期记忆存储路径
+    storage-path: ./data/memory
+  # 工具配置
+  tools:
+    # 是否启用时间工具
+    time-enabled: true
+    # 是否启用计算器工具
+    calculator-enabled: true
+    # 是否启用天气工具
+    weather-enabled: true
+    # 是否启用客服工具
+    customer-service-enabled: true
+    # 是否启用学习工具
+    study-enabled: true
+  # MCP配置
+  mcp:
+    # 是否启用MCP功能
+    enabled: false
+    # 客服MCP配置
+    customer-service:
+      # MCP服务器URL
+      server-url: http://localhost:3000/mcp
+      # 传输类型（http, stdio）
+      transport-type: http
+      # 超时时间（毫秒）
+      timeout: 5000
+    # 学习伴侣MCP配置
+    study-partner:
+      # MCP服务器URL
+      server-url: http://localhost:3001/mcp
+      # 传输类型（http, stdio）
+      transport-type: http
+      # 超时时间（毫秒）
+      timeout: 5000
+  # RAG配置
+  rag:
+    # 是否启用RAG功能
+    enabled: true
+    # 嵌入服务配置
+    embedding:
+      # 提供商（dashscope）
+      provider: dashscope
+      # 嵌入模型
+      model: text-embedding-v2
+    # 客服RAG配置
+    customer-service:
+      # 产品知识库路径
+      product-kb-path: ./data/kb/customer-service/products.json
+      # FAQ知识库路径
+      faq-kb-path: ./data/kb/customer-service/faq.json
+      # 检索配置
+      retrieval:
+        # 返回结果数量
+        limit: 5
+        # 相似度阈值
+        score-threshold: 0.6
+    # 学习伴侣RAG配置
+    study-partner:
+      # 学科知识库路径（目录或文件）
+      subject-kb-path: ./data/kb/study-partner
+      # 检索配置
+      retrieval:
+        # 返回结果数量
+        limit: 5
+        # 相似度阈值
+        score-threshold: 0.5
+
+# 日志配置
+logging:
+  level:
+    root: INFO
+    com.paic.pafa.agentscope: DEBUG
+    io.agentscope: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/agentscope-demo.log

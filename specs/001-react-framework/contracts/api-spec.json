@@ -1,0 +1,364 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "AgentScope ReAct Agent API",
+    "description": "REST API for AgentScope ReAct Agent Framework",
+    "version": "1.0.0",
+    "contact": {
+      "name": "AgentScope Demo Team",
+      "email": "support@example.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Development server"
+    },
+    {
+      "url": "https://api.example.com",
+      "description": "Production server"
+    }
+  ],
+  "paths": {
+    "/api/agents/chat": {
+      "post": {
+        "summary": "Send message to Agent",
+        "description": "Send a message to the specified agent and receive a response",
+        "operationId": "chat",
+        "tags": ["Agent"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/types": {
+      "get": {
+        "summary": "Get supported agent types",
+        "description": "Retrieve the list of supported agent types",
+        "operationId": "getAgentTypes",
+        "tags": ["Agent"],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AgentInfo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{type}/history": {
+      "get": {
+        "summary": "Get conversation history",
+        "description": "Retrieve the conversation history for a specific agent",
+        "operationId": "getHistory",
+        "tags": ["Agent"],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "description": "Agent type",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Message"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Clear conversation history",
+        "description": "Clear the conversation history for a specific agent",
+        "operationId": "clearHistory",
+        "tags": ["Agent"],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "description": "Agent type",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "History cleared successfully"
+          },
+          "404": {
+            "description": "Agent type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/agents/{type}/tools": {
+      "get": {
+        "summary": "Get agent tools",
+        "description": "Retrieve the list of tools available for a specific agent",
+        "operationId": "getAgentTools",
+        "tags": ["Agent"],
+        "parameters": [
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "description": "Agent type",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ToolInfo"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent type not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChatRequest": {
+        "type": "object",
+        "required": ["agentType", "message"],
+        "properties": {
+          "agentType": {
+            "type": "string",
+            "description": "Type of agent to interact with",
+            "enum": ["customer-service", "study-partner"],
+            "example": "customer-service"
+          },
+          "message": {
+            "type": "string",
+            "description": "User message to send to the agent",
+            "minLength": 1,
+            "maxLength": 1000,
+            "example": "你好，我需要帮助"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Optional session ID for multi-turn conversations",
+            "example": "session-abc123"
+          }
+        }
+      },
+      "ChatResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "Whether the request was successful"
+          },
+          "response": {
+            "type": "string",
+            "description": "Agent's response message",
+            "example": "您好！有什么可以帮助您的？"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "Session ID for conversation tracking"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Response timestamp"
+          }
+        }
+      },
+      "AgentInfo": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Agent type identifier",
+            "example": "customer-service"
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable agent name",
+            "example": "智能客服"
+          },
+          "description": {
+            "type": "string",
+            "description": "Agent description",
+            "example": "提供客户服务支持"
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "Message role",
+            "enum": ["system", "user", "assistant", "function"]
+          },
+          "content": {
+            "type": "string",
+            "description": "Message content"
+          },
+          "name": {
+            "type": "string",
+            "description": "Function name (for function messages)"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Message timestamp"
+          }
+        }
+      },
+      "ToolInfo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Tool name",
+            "example": "get_current_time"
+          },
+          "description": {
+            "type": "string",
+            "description": "Tool description",
+            "example": "获取当前时间"
+          },
+          "parameters": {
+            "type": "object",
+            "description": "Tool parameters schema",
+            "additionalProperties": true
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "error": {
+            "type": "string",
+            "description": "Error message",
+            "example": "Invalid agent type"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Error timestamp"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [],
+  "tags": [
+    {
+      "name": "Agent",
+      "description": "Agent interaction endpoints"
+    }
+  ]
+}
