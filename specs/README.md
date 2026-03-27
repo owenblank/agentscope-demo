@@ -5,11 +5,12 @@
 ## 📌 项目版本信息
 
 - **当前版本**: 3.0.0
-- **最后更新**: 2026-03-24
+- **最后更新**: 2026-03-27
 - **agentscope-core**: 1.0.9
-- **测试状态**: ✅ 200+/200+ 通过
+- **agentscope-extensions-autocontext-memory**: 1.0.9
+- **测试状态**: ✅ 236/236 通过 (100%)
 - **框架兼容**: 100% agentscope-core标准组件
-- **新增功能**: MemoryManager、RAG系统、MCP工具集成
+- **核心功能**: AutoContextMemory、MCP工具、RAG系统、Skills系统
 
 ## 📚 文档导航
 
@@ -32,6 +33,13 @@
   - REST API：/api/agents/chat、/api/agents/types等
   - Tool API：工具注册和执行
   - 配置API：application.yml配置项
+
+- **[Model-Switching-Guide-v3.md](001-react-framework/Model-Switching-Guide-v3.md)** ⭐ 模型切换指南（v3.0.0）
+  - **支持的模型**：DashScope、OpenAI、Claude、企业私有模型
+  - **配置方法**：3种配置方式详解
+  - **企业私有模型**：完整的配置示例和故障排查
+  - **动态切换**：运行时模型切换方法
+  - **验证方法**：测试和验证步骤
 
 - **[Best-Practices.md](001-react-framework/Best-Practices.md)** - 最佳实践
   - Agent设计原则：单一职责、可测试性
@@ -158,6 +166,85 @@
   - 调试技巧
   - 最佳实践
 
+#### [008 - Skills技能系统](008-skills/)
+**Skills技能系统的设计和实现指南**
+
+- **[README.md](008-skills/README.md)** - Skills系统总体设计
+  - SkillManager设计和实现
+  - agentscope-core技能组件使用
+  - 技能文件结构和格式
+  - 技能加载和组合机制
+  - 与AgentFactory集成
+
+### 支持文档
+
+#### [测试文档中心](testing/)
+**完整的测试文档和测试状态报告**
+
+- **[README.md](testing/README.md)** - 测试文档中心
+  - 测试概览（100%通过率）
+  - 测试分类统计
+  - 测试配置说明
+  - 最佳实践
+
+- **[Testing-Guide.md](testing/Testing-Guide.md)** - 测试指南
+- **[Test-Status-Report.md](testing/Test-Status-Report.md)** - 测试状态报告
+- **[Test-Execution-Report.md](testing/Test-Execution-Report.md)** - 测试执行报告
+
+#### [环境配置文档](setup/)
+**开发环境配置指南**
+
+- **[README.md](setup/README.md)** - 环境配置中心
+  - 系统要求
+  - Java 17安装
+  - Maven配置
+  - IDE设置
+
+- **[Java-17-Setup.md](setup/Java-17-Setup.md)** - Java 17配置指南
+
+### 扩展文档（001-react-framework/）
+
+#### [API使用指南](001-react-framework/API-Usage-Guide.md)
+REST API的完整使用说明和示例
+
+- 客服Agent API（/api/customer-service）
+- 学习伴侣Agent API（/api/study-partner）
+- 通用Agent API（/api/agents）
+- 请求/响应格式
+- 错误处理
+
+#### [模型切换指南](001-react-framework/Model-Switching-Guide.md)
+LLM模型切换和配置指南
+
+- 模型配置方法
+- API Key设置
+- 模型切换步骤
+- 多模型支持
+
+#### [实现笔记](001-react-framework/Implementation-Notes.md)
+框架实现的详细笔记
+
+- ReAct Agent包装器设计
+- Memory管理实现
+- 工具集成策略
+- 性能优化技巧
+
+#### [LLM集成](001-react-framework/LLM-Integration.md)
+LLM集成最佳实践
+
+- ModelFactory使用
+- 提示词工程
+- 温度参数调整
+- Token管理
+
+#### [代码优化](001-react-framework/Code-Optimization.md)
+代码优化分析和建议
+
+- 性能优化策略
+- 代码重构建议
+- 最佳实践总结
+- 常见陷阱避免
+
 ## 🚀 快速导航
 
 ### 按角色查看
@@ -281,9 +368,10 @@
 ## 📊 项目统计
 
 ### 代码统计
-- **Java类**: 25+
+- **Java类**: 30+
 - **工具类**: 8个（Time、Calculator、Weather + 5个专用工具含MCP）
 - **Agent类**: 3个（BaseAgent、CustomerServiceAgent、StudyPartnerAgent）
+- **Factory类**: 3个（AgentFactory、ModelFactory、SkillManager）
 - **Memory类**: 4个（FilePersistentMemory + MemoryManager + Compressor + Retriever）
 - **RAG类**: 6个（EmbeddingService + 3个Knowledge + DocumentLoader + DashScopeEmbeddingService）
 - **框架组件**:
@@ -292,14 +380,15 @@
   - io.agentscope.core.tool.Toolkit（框架提供）
   - io.agentscope.core.skill.AgentSkill（框架提供）
   - io.agentscope.core.skill.ClasspathSkillRepository（框架提供）
-- **测试类**: 20+个
-- **测试用例**: 200+个（100%通过）
-- **配置类**: 2个（AgentScopeConfig、AgentFactory）
+  - io.agentscope.extensions.memory.AutoContextMemory（框架提供）
+- **测试类**: 23个
+- **测试用例**: 236个（100%通过）
+- **配置类**: 3个（AgentScopeConfig、ModelConfig、AgentScopeProperties）
 
 ### 文档统计
-- **SDD文档**: 7个主要模块，60+个文档文件
+- **SDD文档**: 8个主要模块，67个文档文件
 - **API文档**: 完整覆盖所有公共API
-- **使用指南**: 2个Agent + RAG + MCP的详细使用指南
+- **使用指南**: 2个Agent + RAG + MCP + Skills + 模型切换的详细使用指南
 - **示例代码**: 丰富全面的代码示例
 - **中文文档**: 100%中文文档覆盖
 
@@ -309,8 +398,10 @@
 - ✅ 工具系统（使用agentscope-core的Toolkit + MCP工具集成）
 - ✅ RAG检索增强生成（EmbeddingService + Knowledge知识库）
 - ✅ MCP工具集成（MCP工具 + 自动降级）
-- ✅ REST API
-- ✅ 完整测试（200+个测试用例，100%通过）
+- ✅ Skills技能系统（使用agentscope-core的ClasspathSkillRepository）
+- ✅ 模型切换（支持DashScope、OpenAI、Claude、企业私有模型）
+- ✅ REST API（3个Controller）
+- ✅ 完整测试（236个测试用例，100%通过）
 - ✅ 详细文档
 - ✅ 零重复造轮子（100%使用框架标准组件）
 

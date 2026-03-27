@@ -3,9 +3,9 @@
 ## 文档信息
 - **文档编号**: SDD-001
 - **文档主题**: ReAct框架设计与实现
-- **版本**: 2.0.0
+- **版本**: 3.0.0
 - **创建日期**: 2026-03-18
-- **最后更新**: 2026-03-20
+- **最后更新**: 2026-03-27
 
 ## 1. 概述
 
@@ -34,67 +34,71 @@ ReAct（Reasoning + Acting）是一种结合推理和行动的Agent范式，使A
 ### 2.1 总体架构
 
 ```
-┌─────────────────────────────────────────┐
-│           BaseAgent                     │
-│  ┌─────────────────────────────────┐   │
-│  │     name: String                │   │
-│  │     systemPrompt: String        │   │
-│  │     chatModel: DashScopeChatModel│   │
-│  │     memory: Memory              │   │
-│  │     tools: List<Object>         │   │
-│  └─────────────────────────────────┘   │
-│                                         │
-│  + chat(message): String                │
-│  + registerTool(tool): void             │
-│  + getHistory(): List<Msg>              │
-│  + clearMemory(): void                  │
-│  + getTools(): List<Object>             │
-│                                         │
-│  Protected方法:                         │
-│  + generateResponse(messages): String   │
-│  + reactLoop(messages, maxIter): String │
-│  + callLLM(messages, tools): String     │
-│  + parseToolCalls(response): List       │
-└──────────────┬──────────────────────────┘
-               │
-               │ 使用
-               │
-       ┌───────┴────────┐
-       │                │
-   ┌───▼─────────┐   ┌──▼──────────────┐
-   │ ToolSchema  │   │  ToolExecutor   │
-   │ Generator   │   │                 │
-   │             │   │ - execute()     │
-   │ - generate  │   │ - executeBatch()│
-   │ - toAgent   │   │ - prepareArgs() │
-   │ - findTool  │   │ - convertValue()│
-   └─────────────┘   └─────────────────┘
-               │
-               │ 管理
-               │
-    ┌──────────▼──────────┐
-    │   Memory Interface  │
-    │  ┌───────────────┐  │
-    │  │ add(Msg)      │  │
-    │  │ getAll()      │  │
-    │  │ getRecent(n)  │  │
-    │  │ clear()       │  │
-    │  │ size()        │  │
-    │  └───────────────┘  │
-    └──────────┬──────────┘
-               │ 实现
-               │
-    ┌──────────┴──────────┐
-    │                      │
-┌───▼─────────┐   ┌───────▼──────────┐
-│ InMemory    │   │ LongTerm         │
-│ Memory      │   │ Memory           │
-├─────────────┤   ├──────────────────┤
-│ ArrayList   │   │ JSON File        │
-│ Sliding Win │   │ Persistence      │
-│ No Thread   │   │ ReadWriteLock    │
-│ Safety      │   │ Thread Safety    │
-└─────────────┘   └──────────────────┘
+┌─────────────────────────────────────────────────────────┐
+│                    Application Layer                     │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │              AgentFactory                          │  │
+│  │  + createCustomerServiceAgent(sessionId)          │  │
+│  │  + createStudyPartnerAgent(sessionId)             │  │
+│  │  + createAgent(type, sessionId)                   │  │
+│  └─────┬─────────────────────────────────────────────┘  │
+│        │                                                 │
+│        │ 使用                                           │
+│        ▼                                                 │
+│  ┌───────────────────────────────────────────────────┐  │
+│  │              BaseAgent                             │  │
+│  │  ┌─────────────────────────────────────────┐     │  │
+│  │  │     name: String                        │     │  │
+│  │  │     systemPrompt: String                │     │  │
+│  │  │     model: Model (多模型支持)            │     │  │
+│  │  │     memory: Memory                       │     │  │
+│  │  │     toolkit: Toolkit                    │     │  │
+│  │  └─────────────────────────────────────────┘     │  │
+│  │                                                    │  │
+│  │  + chat(message): String                          │  │
+│  │  + getHistory(): List<Msg>                        │  │
+│  │  + clearMemory(): void                             │  │
+│  └──────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────┘
+                          │
+                          │ 使用
+                          │
+┌─────────────────────────┴──────────────────────────────┐
+│                 Framework Components                     │
+│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐  │
+│  │ ModelFactory │  │ SkillManager │  │   Memory     │  │
+│  ├──────────────┤  ├──────────────┤  │  Interface   │  │
+│  │ 支持多模型   │  │ 加载技能     │  │ (agentscope- │  │
+│  │ DashScope    │  │ 组合技能     │  │  core)       │  │
+│  │ OpenAI       │  │ 管理         │  │              │  │
+│  │ Claude       │  │              │  │ - add()      │  │
+│  │ Enterprise   │  │ Classpath    │  │ - get()      │  │
+│  └──────────────┘  │ SkillRepo    │  │ - clear()    │  │
+│                   └──────────────┘  └──────┬───────┘  │
+│                                            │          │
+│                                            ▼          │
+│  ┌──────────────────────────────────────────────┐    │
+│  │              Toolkit                        │    │
+│  │  + registerTool(tool)                       │    │
+│  │  + getTool(name)                            │    │
+│  └──────────────────────────────────────────────┘    │
+└──────────────────────────────────────────────────────┘
+                           │
+                           │ 实现
+                           │
+┌──────────────────────────┴────────────────────────────┐
+│                  Concrete Implementations               │
+│  ┌───────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │InMemory   │  │FilePersisten│  │AutoContext   │    │
+│  │Memory     │  │tMemory      │  │Memory        │    │
+│  │(框架提供)  │  │(自定义)      │  │(扩展)        │    │
+│  └───────────┘  └──────────────┘  └──────────────┘    │
+│                                                            │
+│  ┌───────────┐  ┌──────────────┐  ┌──────────────┐    │
+│  │TimeTool   │  │CustomerServ │  │StudyTool     │    │
+│  │           │  │iceTool      │  │              │    │
+│  └───────────┘  └──────────────┘  └──────────────┘    │
+└──────────────────────────────────────────────────────┘
 ```
 
 ### 2.2 核心组件
@@ -197,6 +201,68 @@ protected void saveConversationToMemory(String userMessage, Msg agentReply, Memo
 - 定义记忆管理的基本操作（由agentscope-core提供）
 - 支持多种存储实现
 - 提供统一的消息访问接口
+
+#### 2.2.3 AgentFactory
+**职责**：
+- 统一管理Agent创建过程
+- 集成Skills系统（SkillManager）
+- 支持RAG功能集成
+- 管理Agent生命周期
+
+**关键方法**：
+```java
+// 创建客服Agent（短期记忆）
+public BaseAgent createCustomerServiceAgent(String sessionId)
+
+// 创建学习伴侣Agent（长期记忆）
+public BaseAgent createStudyPartnerAgent(String sessionId)
+
+// 通用Agent创建
+public BaseAgent createAgent(String agentType, String sessionId)
+```
+
+#### 2.2.4 ModelFactory
+**职责**：
+- 支持多种LLM模型切换
+- 管理模型配置（ModelConfig）
+- 提供模型实例缓存
+
+**支持的模型**：
+- DashScope（阿里云通义千问）
+- OpenAI（GPT系列）
+- Claude（Anthropic系列）
+- 企业私有模型（OpenAI兼容API）
+
+**关键方法**：
+```java
+// 创建默认模型
+public Model createModel()
+
+// 创建指定提供商的模型
+public Model createModel(String provider)
+
+// 注册自定义模型提供商
+public void registerModelProvider(String providerName,
+                                  Function<ModelConfig.ProviderConfig, Model> modelCreator)
+```
+
+#### 2.2.5 SkillManager
+**职责**：
+- 封装agentscope-core的ClasspathSkillRepository
+- 提供技能加载、查询、组合功能
+- 管理技能提示词
+
+**关键方法**：
+```java
+// 加载技能
+public AgentSkill loadSkill(String skillName)
+
+// 列出所有技能
+public List<String> listAllSkills()
+
+// 组合多个技能
+public String combineSkills(List<String> skillNames)
+```
 
 **关键方法**：
 ```java
@@ -495,6 +561,101 @@ public String myTool(
 ) {
     // 工具逻辑
 }
+```
+
+### 5.4 使用AgentFactory创建Agent
+AgentFactory统一管理Agent的创建过程，集成Skills、RAG、MCP等功能：
+
+```java
+@Component
+public class AgentFactory {
+    private final ModelFactory modelFactory;
+    private final SkillManager skillManager;
+    private final AgentScopeProperties properties;
+
+    // 创建客服Agent（短期记忆 + conversation-skill）
+    public BaseAgent createCustomerServiceAgent(String sessionId) {
+        // 1. 创建短期记忆
+        Memory memory = new InMemoryMemory();
+
+        // 2. 加载对话技能
+        String skillPrompt = skillManager.getSkillContent("conversation-skill");
+
+        // 3. 加载Agent提示词
+        String agentPrompt = loadPrompt("customer-service-prompt.md");
+
+        // 4. 组合提示词
+        String systemPrompt = combinePrompts(skillPrompt, agentPrompt);
+
+        // 5. 创建模型
+        Model model = modelFactory.createModel();
+
+        return new CustomerServiceAgent(systemPrompt, model, memory);
+    }
+}
+```
+
+### 5.5 使用ModelFactory切换模型
+ModelFactory支持多种LLM模型的动态切换：
+
+```java
+// 使用默认模型
+Model model = modelFactory.createModel();
+
+// 切换到OpenAI
+Model openaiModel = modelFactory.createModel("openai");
+
+// 切换到企业私有模型
+Model enterpriseModel = modelFactory.createModel("enterprise");
+
+// 注册自定义模型提供商
+modelFactory.registerModelProvider("custom-llm",
+    (config) -> new CustomChatModel(config));
+```
+
+**配置示例（application.yml）**：
+```yaml
+llm:
+  default-provider: dashscope  # 默认使用DashScope
+  providers:
+    dashscope:
+      enabled: true
+      api-key: ${DASHSCOPE_API_KEY}
+      model: qwen-max
+    openai:
+      enabled: false
+      api-key: ${OPENAI_API_KEY}
+      model: gpt-4
+    enterprise:
+      enabled: false
+      api-key: ${ENTERPRISE_API_KEY}
+      model: enterprise-model-v1
+      base-url: https://your-llm.company.com/v1
+      type: openai-compatible
+```
+
+### 5.6 使用SkillManager加载技能
+SkillManager使用agentscope-core的技能系统管理Agent能力：
+
+```java
+// 加载单个技能
+AgentSkill conversationSkill = skillManager.loadSkill("conversation-skill");
+
+// 获取技能内容
+String skillContent = skillManager.getSkillContent("conversation-skill");
+
+// 列出所有技能
+List<String> allSkills = skillManager.listAllSkills();
+
+// 组合多个技能
+String combined = skillManager.combineSkills(
+    List.of("conversation-skill", "learning-skill")
+);
+
+// 在Agent创建时使用
+String systemPrompt = skillManager.getSkillContent("conversation-skill")
+    + "\n\n"
+    + loadPrompt("agent-prompt.md");
 ```
 
 ## 6. 性能考虑

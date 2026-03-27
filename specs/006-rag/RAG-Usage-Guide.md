@@ -441,7 +441,7 @@ List<List<Document>> results = batchRetrieve(queries);
 ```yaml
 logging:
   level:
-    com.paic.pafa.agentscope.rag: DEBUG
+    com.paic.pafa.agentscope.knowledge: DEBUG
 ```
 
 **检查嵌入质量**：
